@@ -92,13 +92,13 @@ jobs:
           retention-days: 7
           
       - name: Write signing keystore.properties
-        if: ${{ secrets.CYIME_KEYSTORE_BASE64 != '' }}
         env:
           CYIME_KEYSTORE_BASE64: ${{ secrets.CYIME_KEYSTORE_BASE64 }}
           CYIME_KEYSTORE_PASSWORD: ${{ secrets.CYIME_KEYSTORE_PASSWORD }}
           CYIME_KEY_ALIAS: ${{ secrets.CYIME_KEY_ALIAS }}
           CYIME_KEY_PASSWORD: ${{ secrets.CYIME_KEY_PASSWORD }}
         run: |
+          [ -z "$CYIME_KEYSTORE_BASE64" ] && exit 0
           printf 'keyBase64=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$CYIME_KEYSTORE_BASE64" "$CYIME_KEYSTORE_PASSWORD" "$CYIME_KEY_ALIAS" "$CYIME_KEY_PASSWORD" > app/keystore.properties
 
       - name: Build Debug APKs
