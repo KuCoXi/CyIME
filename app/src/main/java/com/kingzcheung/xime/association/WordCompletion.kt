@@ -238,9 +238,9 @@ internal object WordCompletion {
             runCatching { context.assets.open(asset).close() }.isSuccess
         } ?: false
 
+    /** 只认下载的外部词表：内置词表只是兜底，这样商店/自动下载才会去拿可单独更新的新词库。 */
     fun isInstalled(context: Context, language: LetterLanguage): Boolean =
-        hasBundled(context, language) ||
-            (file(context, language)?.let { it.isFile && it.length() > 0 } ?: true)
+        file(context, language)?.let { it.isFile && it.length() > 0 } ?: true
 
     /** 在后台下载词表；已在下载或已装好时什么都不做。 */
     fun download(context: Context, language: LetterLanguage) {
@@ -253,9 +253,10 @@ internal object WordCompletion {
     suspend fun complete(context: Context, language: LetterLanguage, typed: String, limit: Int, correct: Boolean = false): List<String> {
         val source = file(context, language) ?: return emptyList()
         val bundled = bundledAsset(language)?.takeIf { hasBundled(context, language) }
-        if (!source.isFile && bundled == null) {
+        if (!source.isFile) {
+            // 外部词表还没下载：后台拉一份可单独更新的词库，本次先用内置词表补全。
             if (downloadRequested.add(language)) download(context, language)
-            return emptyList()
+            if (bundled == null) return emptyList()
         }
         val signature = if (source.isFile) "${source.length()}:${source.lastModified()}" else "bundled:$bundled"
         val loaded = lexicons[language]?.takeIf { it.first == signature }?.second ?: loading.withLock {
