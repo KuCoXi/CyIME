@@ -128,7 +128,7 @@ internal class WordLexicon(private val words: List<String>) {
         private const val LEARNED_POOL = 30
         private fun foldChar(char: Char): String = when (char) {
             'á', 'à', 'â', 'ä', 'ã', 'å' -> "a"; 'é', 'è', 'ê', 'ë' -> "e"; 'í', 'ì', 'î', 'ï' -> "i"
-            'ó', 'ò', 'ô', 'ö', 'õ' -> "o"; 'ú', 'ù', 'û', 'ü' -> "u"; 'ñ' -> "n"; 'ç' -> "c"; 'ÿ' -> "y"
+            'ó', 'ò', 'ô', 'ö', 'õ', 'ő' -> "o"; 'ú', 'ù', 'û', 'ü', 'ű' -> "u"; 'ñ' -> "n"; 'ç' -> "c"; 'ÿ' -> "y"
             'ß' -> "ss"; 'œ' -> "oe"; 'æ' -> "ae"; 'ё' -> "е"
             in '\uAC00'..'\uD7A3' -> hangulKeys(char)
             else -> COMPOUND_JAMO[char] ?: VIETNAMESE_BASE[char]?.toString() ?: char.toString()
@@ -229,8 +229,18 @@ internal object WordCompletion {
         return File(com.kingzcheung.xime.model.ModelStorage.getModelDir(context, model), language.wordsFile!!)
     }
 
+    /** Fork 内置词表（assets/words/），不依赖上游 Release 下载。 */
+    private fun bundledAsset(language: LetterLanguage): String? =
+        language.wordsFile?.let { "words/$it" }
+
+    private fun hasBundled(context: Context, language: LetterLanguage): Boolean =
+        bundledAsset(language)?.let { asset ->
+            runCatching { context.assets.open(asset).close() }.isSuccess
+        } ?: false
+
     fun isInstalled(context: Context, language: LetterLanguage): Boolean =
-        file(context, language)?.let { it.isFile && it.length() > 0 } ?: true
+        hasBundled(context, language) ||
+            (file(context, language)?.let { it.isFile && it.length() > 0 } ?: true)
 
     /** 在后台下载词表；已在下载或已装好时什么都不做。 */
     fun download(context: Context, language: LetterLanguage) {
@@ -242,15 +252,18 @@ internal object WordCompletion {
     /** [correct] 开着时（「拼错时给正确的词」），打的不是词就把改对的词和补全词一起排（[WordLexicon.completeAndCorrect]）。 */
     suspend fun complete(context: Context, language: LetterLanguage, typed: String, limit: Int, correct: Boolean = false): List<String> {
         val source = file(context, language) ?: return emptyList()
-        if (!source.isFile) {
+        val bundled = bundledAsset(language)?.takeIf { hasBundled(context, language) }
+        if (!source.isFile && bundled == null) {
             if (downloadRequested.add(language)) download(context, language)
             return emptyList()
         }
-        val signature = "${source.length()}:${source.lastModified()}"
+        val signature = if (source.isFile) "${source.length()}:${source.lastModified()}" else "bundled:$bundled"
         val loaded = lexicons[language]?.takeIf { it.first == signature }?.second ?: loading.withLock {
             lexicons[language]?.takeIf { it.first == signature }?.second ?: withContext(Dispatchers.IO) {
                 runCatching {
-                    WordLexicon(source.bufferedReader().useLines { lines ->
+                    val reader = if (source.isFile) source.bufferedReader()
+                        else context.assets.open(bundled!!).bufferedReader()
+                    WordLexicon(reader.useLines { lines ->
                         lines.map { it.trim() }.filter { it.isNotEmpty() }.toList()
                     })
                 }.onFailure { Log.e(TAG, "${language.name} word list could not load", it) }.getOrNull()
