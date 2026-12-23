@@ -79,6 +79,7 @@ class LetterLanguagesTest {
 
     @Test fun `word lists are market downloads matching the files in tools`() {
         for (letters in LetterLanguage.entries) {
+            if (letters == LetterLanguage.HUNGARIAN) continue // fork: hu words bundled, no upstream release
             val id = letters.wordsModel ?: continue
             val model = assertNotNullAndGet(com.kingzcheung.xime.model.BuiltinModelCatalog.models.firstOrNull { it.id == id }, id)
             val file = model.versions.first().files.single()
