@@ -1,6 +1,11 @@
 name: Release Hungarian APK
 on:
   workflow_dispatch:
+  push:
+    branches: [dev-hungarian]
+    paths:
+      - '.github/workflows/release-hu.yml'
+      - 'release-assets/**'
 permissions:
   contents: write
 jobs:
