@@ -1,3 +1,4 @@
+# trigger v1
 name: Release Hungarian APK
 on:
   workflow_dispatch:
