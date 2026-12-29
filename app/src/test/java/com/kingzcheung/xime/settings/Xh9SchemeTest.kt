@@ -20,10 +20,16 @@ class Xh9SchemeTest {
         assertEquals("15", Xh9Scheme.code("an"))
         assertEquals("14", Xh9Scheme.code("ang"))
         assertEquals("13", Xh9Scheme.code("er"))
-        // 1 键声母 x、r 和 1 键韵母 ia/ua/uan。
+        // 1 键声母 x、r 和 1 键韵母 i/ua/uan（优化映射：i 挪到 1 键、ia 挪到 4 键）。
         assertEquals("15", Xh9Scheme.code("xiang"))
-        assertEquals("11", Xh9Scheme.code("xia"))
+        assertEquals("11", Xh9Scheme.code("xi"))
+        assertEquals("14", Xh9Scheme.code("xia"))
         assertEquals("11", Xh9Scheme.code("ruan"))
+        // 优化映射其余挪动：en→7 键、iu→3 键、uai→3 键。
+        assertEquals("17", Xh9Scheme.code("en"))
+        assertEquals("17", Xh9Scheme.code("ren"))
+        assertEquals("53", Xh9Scheme.code("jiu"))
+        assertEquals("53", Xh9Scheme.code("kuai"))
         assertEquals("87", Xh9Scheme.code("zhong"))
         assertEquals("28", Xh9Scheme.code("shu"))
         assertEquals("58", Xh9Scheme.code("jue"))

@@ -215,7 +215,9 @@ class DoublePinyinKeyHintsTest {
             assertTrue("$digit 键韵母为空", hints[digit]!!.finals.isNotEmpty())
         }
         assertEquals("x r ∅", hints['1']?.initial)
-        assertEquals(listOf("ia", "ua", "uan"), hints['1']?.finals)
-        assertEquals(listOf("an", "ing", "uang", "iang", "uai"), hints['5']?.finals)
+        assertEquals(listOf("i", "ua", "uan"), hints['1']?.finals)
+        assertEquals(listOf("an", "ing", "uang", "iang"), hints['5']?.finals)
+        assertEquals(listOf("e", "ai", "er", "iu", "uai"), hints['3']?.finals)
+        assertEquals(listOf("ie", "ong", "iong", "en"), hints['7']?.finals)
     }
 }
