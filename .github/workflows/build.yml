@@ -92,6 +92,7 @@ jobs:
           retention-days: 7
           
       - name: Write signing keystore.properties
+        if: ${{ !cancelled() }}
         env:
           CYIME_KEYSTORE_BASE64: ${{ secrets.CYIME_KEYSTORE_BASE64 }}
           CYIME_KEYSTORE_PASSWORD: ${{ secrets.CYIME_KEYSTORE_PASSWORD }}
@@ -107,9 +108,11 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Plugin XIPKs
+        if: ${{ !cancelled() }}
         run: bash scripts/build-plugins.sh
 
       - name: Upload Debug APKs
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: debug-apks
