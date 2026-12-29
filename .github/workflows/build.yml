@@ -102,6 +102,8 @@ jobs:
           printf 'keyBase64=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$CYIME_KEYSTORE_BASE64" "$CYIME_KEYSTORE_PASSWORD" "$CYIME_KEY_ALIAS" "$CYIME_KEY_PASSWORD" > app/keystore.properties
 
       - name: Build Debug APKs
+        # 单元测试没过也照样编，编不过要当场看得见；测试没过这次运行仍然算失败。
+        if: ${{ !cancelled() }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Plugin XIPKs
