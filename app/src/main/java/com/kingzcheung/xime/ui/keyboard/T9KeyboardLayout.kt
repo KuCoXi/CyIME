@@ -858,7 +858,8 @@ private fun T9KeyboardContent(
             ) {
                 T9DigitKey(
                     swipes = swipesFor("7"),
-                    digit = "7", letters = "PQRS", longPressItems = listOf("P", "Q", "R", "S"), uppercaseLetters = upperLetters, onCommitDirect = commitDirect,
+                    // XH9 的 r 声母在 1 键，7 键面不再写 R，免得一个字母两个键（长按/拂动仍可出 R）。
+                    digit = "7", letters = if (xh9) "PQS" else "PQRS", longPressItems = listOf("P", "Q", "R", "S"), uppercaseLetters = upperLetters, onCommitDirect = commitDirect,
                     onClick = { if (callbacks.onPreeditKeyInput?.invoke("7") != true) controller.onDigitPressed("7") },
                     onLongPressSelect = { letter -> if (callbacks.onPreeditKeyInput?.invoke(letter) != true && !controller.onLetterFlicked(letter)) onKeyPress(letter) },
                     onSwipeStateChange = onSwipeStateChange,
@@ -882,7 +883,8 @@ private fun T9KeyboardContent(
                 )
                 T9DigitKey(
                     swipes = swipesFor("9"),
-                    digit = "9", letters = "WXYZ", longPressItems = listOf("W", "X", "Y", "Z"), uppercaseLetters = upperLetters, onCommitDirect = commitDirect,
+                    // XH9 的 x 声母在 1 键，9 键面不再写 X（长按/拂动仍可出 X）。
+                    digit = "9", letters = if (xh9) "WYZ" else "WXYZ", longPressItems = listOf("W", "X", "Y", "Z"), uppercaseLetters = upperLetters, onCommitDirect = commitDirect,
                     onClick = { if (callbacks.onPreeditKeyInput?.invoke("9") != true) controller.onDigitPressed("9") },
                     onLongPressSelect = { letter -> if (callbacks.onPreeditKeyInput?.invoke(letter) != true && !controller.onLetterFlicked(letter)) onKeyPress(letter) },
                     onSwipeStateChange = onSwipeStateChange,

@@ -208,8 +208,9 @@ class DoublePinyinKeyHintsTest {
     }
 
     /**
-     * XH9：提示按数字键给，1 键也有声母和韵母。单字母韵母已在键面字母组里的不重复显示
-     * （2 键 a、3 键 e、6 键 o、8 键 u 去掉；1 键 i 不在 XR 里保留，8 键 ü 与 V 不同保留）。
+     * XH9：提示按数字键给，1 键也有声母和韵母。单字母声母、韵母已在键面字母组里的不重复显示
+     * （声母只剩 1 键 ∅、2 键 sh、3 键 ch、8 键 zh，其余键无；韵母 2 键 a、3 键 e、6 键 o、8 键 u 去掉；
+     * 1 键 i 不在 XR 里保留，8 键 ü 与 V 不同保留）。
      */
     @Test fun xh9HintsArePerDigitKey() {
         val hints = xh9KeyHints()
@@ -217,7 +218,15 @@ class DoublePinyinKeyHintsTest {
             assertNotNull("$digit 键没有提示", hints[digit])
             assertTrue("$digit 键韵母为空", hints[digit]!!.finals.isNotEmpty())
         }
-        assertEquals("x r ∅", hints['1']?.initial)
+        assertEquals("∅", hints['1']?.initial)
+        assertEquals("sh", hints['2']?.initial)
+        assertEquals("ch", hints['3']?.initial)
+        assertEquals(null, hints['4']?.initial)
+        assertEquals(null, hints['5']?.initial)
+        assertEquals(null, hints['6']?.initial)
+        assertEquals(null, hints['7']?.initial)
+        assertEquals("zh", hints['8']?.initial)
+        assertEquals(null, hints['9']?.initial)
         assertEquals(listOf("i", "ua", "uan"), hints['1']?.finals)
         assertEquals(listOf("in", "ao"), hints['2']?.finals)
         assertEquals(listOf("ai", "er", "iu", "uai"), hints['3']?.finals)

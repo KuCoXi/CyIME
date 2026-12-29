@@ -118,7 +118,8 @@ class T9InputController(
         val aliases: List<String> = emptyList(),
     ) {
         // 左栏只显示主拼法，不把近音拼成 xin/xing 堆在一格里（12-10）；aliases 仅用于高亮匹配模糊音候选。
-        val label: String = pinyin
+        // 显示把 v 写成 ü（nü/lü/lüe），和键面韵母提示一致；pinyin 本身仍是词库拼写 nv/lv，匹配不受影响。
+        val label: String = pinyin.replace('v', 'ü')
         fun matches(reading: String) = reading == pinyin || reading in aliases
     }
 

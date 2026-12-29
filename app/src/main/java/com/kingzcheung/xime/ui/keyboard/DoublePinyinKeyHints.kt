@@ -44,9 +44,10 @@ internal fun doublePinyinFinalLabel(final: String) = final.replace('v', 'ü')
 
 /**
  * XH9 九键双拼的键位提示：按数字键给（键面角标是数字，KeyButton 按角标取），
- * 每键右上角写声母、字母下面写韵母，1 键也一样（x r ∅ / i ua uan）。
- * 单字母韵母若已在键面字母组里（2 键 ABC 的 a、3 键 DEF 的 e、6 键 MNO 的 o、8 键 TUV 的 u）
- * 显示时去掉，不和大写字母重复；复合韵母保留，8 键的 ü（v）与键面 V 不同也保留。只改显示，不改编码。
+ * 每键左上角写声母、字母下面写韵母，1 键也一样（∅ / i ua uan）。
+ * 单字母声母、韵母若已在键面字母组里（2 键 ABC 的 b、c、a，3 键 DEF 的 d、f、e，
+ * 6 键 MNO 的 o，8 键 TUV 的 u）显示时去掉，不和大写字母重复；复合声母 sh/ch/zh、
+ * 零声母 ∅、复合韵母保留，8 键的 ü（v）与键面 V 不同也保留。只改显示，不改编码。
  */
 private val XH9_KEY_LETTERS = mapOf(
     '1' to "xr", '2' to "abc", '3' to "def", '4' to "ghi", '5' to "jkl",
@@ -56,7 +57,9 @@ private val XH9_KEY_LETTERS = mapOf(
 internal fun xh9KeyHints(): Map<Char, DoublePinyinKeyHint> =
     com.kingzcheung.xime.settings.Xh9Scheme.finalsByDigit.mapValues { (digit, finals) ->
         DoublePinyinKeyHint(
-            com.kingzcheung.xime.settings.Xh9Scheme.initialsByDigit[digit]?.joinToString(" "),
+            com.kingzcheung.xime.settings.Xh9Scheme.initialsByDigit[digit]
+                ?.filterNot { it.length == 1 && it[0] in XH9_KEY_LETTERS[digit].orEmpty() }
+                ?.joinToString(" ")?.ifEmpty { null },
             finals.map(::doublePinyinFinalLabel)
                 .filterNot { it.length == 1 && it[0] in XH9_KEY_LETTERS[digit].orEmpty() },
         )
