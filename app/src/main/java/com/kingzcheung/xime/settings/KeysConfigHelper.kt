@@ -758,9 +758,15 @@ object KeysConfigHelper {
     internal fun resolveMergedSection(schemaId: String, bindings: Map<String, String>): String? =
         bindings[schemaId]?.takeIf { it !in CODE_LAYOUT_SECTIONS }
 
-    /** 查询方案声明的键盘 section（任意类型，含代码布局），未声明返回 null。 */
-    fun boundSectionForSchema(schemaId: String): String? = chosenSection(schemaId) ?: _schemaSectionBindings[schemaId]
-        ?: "t9".takeIf { DoublePinyinSchemes.isT9(schemaId) || Xh9Scheme.isXh9(schemaId) } ?: generatedSection(schemaId)
+    /**
+     * 查询方案声明的键盘 section（任意类型，含代码布局），未声明返回 null。
+     * XH9 是数字原生九键双拼，编码只在九键上成立：强制 t9，不让 xime.custom.yaml 里
+     * 遗留的 qwerty 绑定（或别的 section 声明）把它顶成 26 键。
+     */
+    fun boundSectionForSchema(schemaId: String): String? =
+        if (Xh9Scheme.isXh9(schemaId)) "t9"
+        else chosenSection(schemaId) ?: _schemaSectionBindings[schemaId]
+            ?: "t9".takeIf { DoublePinyinSchemes.isT9(schemaId) } ?: generatedSection(schemaId)
 
     /**
      * 由键位表生成的双拼 14 键版本不写进 xime.yaml，用 14 键小鹤双拼的布局；用户在 xime.custom.yaml

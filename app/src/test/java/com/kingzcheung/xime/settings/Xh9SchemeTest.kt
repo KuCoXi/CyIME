@@ -37,6 +37,17 @@ class Xh9SchemeTest {
         assertEquals("58", Xh9Scheme.code("lv"))
     }
 
+    @Test fun profileIsNineKeyDoublePinyin() {
+        // 已安装方案列表的分类标签走 profile.summary，必须是「双拼 · 九键」而不是 26 键。
+        val profile = InputProfiles.current(Xh9Scheme.ID)
+        assertEquals(InputLanguage.CHINESE, profile.language)
+        assertEquals(InputScheme.DOUBLE_PINYIN, profile.scheme)
+        assertEquals(InputLayout.T9, profile.layout)
+        assertEquals("双拼 · 九键", profile.summary)
+        assertEquals("t9", KeysConfigHelper.boundSectionForSchema(Xh9Scheme.ID))
+        assertEquals("t9", KeysConfigHelper.codeLayoutForSchema(Xh9Scheme.ID))
+    }
+
     @Test fun mappingCoversAllInitialsAndFinals() {
         val initials = Xh9Scheme.initialsByDigit.values.flatten().filter { it != "∅" }
         assertEquals(23, initials.size)

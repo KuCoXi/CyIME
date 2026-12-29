@@ -158,7 +158,9 @@ object InputProfiles {
         // Built-in descriptions are reused on every key; custom layouts remain live after edits.
         val base = installed[id] ?: builtin(id)
         val custom = CustomKeyboardLayouts.forSchema(id)
-        val actualLayout = custom?.let(::customLayout) ?: base.layout
+        // XH9 只在九键上成立，自建布局也不能把它顶成字母键盘。
+        val actualLayout = if (Xh9Scheme.isXh9(id)) InputLayout.T9
+            else custom?.let(::customLayout) ?: base.layout
         if ((language == null || language == base.language) && (scheme == null || scheme == base.scheme) && actualLayout == base.layout) return base
         val actualScheme = scheme ?: base.scheme
         return base.copy(language = language ?: base.language, scheme = actualScheme,
