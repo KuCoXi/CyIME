@@ -36,10 +36,14 @@ internal fun rememberNineKeyFuzzyReadings(schema: String, profile: InputProfile)
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val scheme = if (profile.scheme == InputScheme.DOUBLE_PINYIN) DoublePinyinSchemes.find(schema) ?: return null else null
+    val xh9 = com.kingzcheung.xime.settings.Xh9Scheme.isXh9(schema)
+    val scheme = if (profile.scheme == InputScheme.DOUBLE_PINYIN && !xh9)
+        DoublePinyinSchemes.find(schema) ?: return null else null
     return key(schema, scheme, revision) {
         produceState<NineKeyFuzzyReadings?>(null) {
             value = withContext(Dispatchers.Default) {
+                if (xh9) return@withContext NineKeyFuzzyReadings(null, emptySet(),
+                    digitCode = com.kingzcheung.xime.settings.Xh9Scheme::code)
                 val groups = SpellingPatches.fuzzy(context)
                 // 双拼九键的拼音栏全靠这里按方案的两个键算，没开模糊音也要有（只列精确读音）。
                 if (scheme != null) return@withContext NineKeyFuzzyReadings(scheme,

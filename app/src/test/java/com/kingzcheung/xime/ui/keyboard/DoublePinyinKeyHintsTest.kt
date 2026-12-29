@@ -206,4 +206,16 @@ class DoublePinyinKeyHintsTest {
         val ms = doublePinyinKeyHints(DoublePinyinScheme.MICROSOFT, semicolonOnL = true)
         assertTrue("JKL 应含 ing", "ing" in ms.forKey("JKL")!!.finals)
     }
+
+    /** XH9：提示按数字键给，1 键也有声母和韵母。 */
+    @Test fun xh9HintsArePerDigitKey() {
+        val hints = xh9KeyHints()
+        for (digit in '1'..'9') {
+            assertNotNull("$digit 键没有提示", hints[digit])
+            assertTrue("$digit 键韵母为空", hints[digit]!!.finals.isNotEmpty())
+        }
+        assertEquals("x r ∅", hints['1']?.initial)
+        assertEquals(listOf("ia", "ua", "uan"), hints['1']?.finals)
+        assertEquals(listOf("an", "ing", "uang", "iang", "uai"), hints['5']?.finals)
+    }
 }

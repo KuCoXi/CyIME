@@ -1,11 +1,27 @@
 package com.kingzcheung.xime.settings
 
-/** 九键左栏的读音索引。按键本身仍查原来的数字词图，点选读音后才用字母查词。 */
-internal class NineKeyFuzzyReadings(val scheme: DoublePinyinScheme?, groups: Set<SpellingPatches.Fuzzy>) {
+/**
+ * 九键左栏的读音索引。按键本身仍查原来的数字词图，点选读音后才用字母查词。
+ * [digitCode] 是数字原生双拼（XH9）：编码本身就是两键数字，点选读音送完整拼音进引擎锁定
+ * （方案的拼写规则给每个音节留了全拼拼写），模糊音暂不派生。
+ */
+internal class NineKeyFuzzyReadings(
+    val scheme: DoublePinyinScheme?,
+    groups: Set<SpellingPatches.Fuzzy>,
+    private val digitCode: ((String) -> String?)? = null,
+) {
     data class Reading(val pinyin: String, val spelling: String, val digits: Int, val near: Boolean, val typed: String)
+
+    /** 左栏读音由本索引算（双拼），原生全拼左栏选项要让位。 */
+    val hasExact: Boolean get() = scheme != null || digitCode != null
 
     private val index = buildMap<String, MutableList<Reading>> {
         for (reading in DoublePinyinScheme.SYLLABLES) {
+            if (digitCode != null) {
+                val digits = digitCode(reading) ?: continue
+                getOrPut(digits) { ArrayList() }.add(Reading(reading, reading, digits.length, false, reading))
+                continue
+            }
             val spelling = code(scheme, reading) ?: continue
             fun add(typed: String, near: Boolean) {
                 val keys = code(scheme, typed) ?: return

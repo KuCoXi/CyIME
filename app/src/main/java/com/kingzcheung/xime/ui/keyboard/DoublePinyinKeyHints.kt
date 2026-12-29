@@ -42,6 +42,18 @@ internal val LocalDoublePinyinKeyHints = staticCompositionLocalOf<Map<Char, Doub
 /** 韵母按键上的写法：v 写作 ü（lü、lüe），与常见双拼键位图、双拼方案页一致。 */
 internal fun doublePinyinFinalLabel(final: String) = final.replace('v', 'ü')
 
+/**
+ * XH9 九键双拼的键位提示：按数字键给（键面角标是数字，KeyButton 按角标取），
+ * 每键右上角写声母、字母下面写韵母，1 键也一样（x r ∅ / ia ua uan）。
+ */
+internal fun xh9KeyHints(): Map<Char, DoublePinyinKeyHint> =
+    com.kingzcheung.xime.settings.Xh9Scheme.finalsByDigit.mapValues { (digit, finals) ->
+        DoublePinyinKeyHint(
+            com.kingzcheung.xime.settings.Xh9Scheme.initialsByDigit[digit]?.joinToString(" "),
+            finals.map(::doublePinyinFinalLabel),
+        )
+    }
+
 internal fun doublePinyinKeyHints(
     scheme: DoublePinyinScheme,
     semicolonOnL: Boolean = false,

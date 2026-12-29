@@ -94,6 +94,7 @@ T9Processor::T9Processor(const Ticket& ticket) : Processor(ticket) {
                 has_script_translator, panel_mode);
             bool double_pinyin = false;
             config->GetBool("t9/double_pinyin", &double_pinyin);
+            config->GetBool("t9/one_is_code", &one_is_code_);
             full_pinyin_ = has_script_translator && !double_pinyin;
             double_pinyin_ = has_script_translator && double_pinyin;
             if (double_pinyin_) {
@@ -185,9 +186,9 @@ ProcessResult T9Processor::ProcessKeyEvent(const KeyEvent& key_event) {
         return HandleDigitKey(static_cast<char>(ch));
     }
 
-    // 分词键 1 或 '
+    // 分词键 1 或 '；XH9 等数字原生双拼的 1 是编码键，按普通数字键处理。
     if (ch == '1') {
-        return HandleSeparatorKey();
+        return one_is_code_ ? HandleDigitKey('1') : HandleSeparatorKey();
     }
     if (ch == '\'') {
         return HandleApostropheKey();

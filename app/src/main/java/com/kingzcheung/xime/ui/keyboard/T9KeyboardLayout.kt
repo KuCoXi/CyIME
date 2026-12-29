@@ -244,7 +244,9 @@ private fun T9KeyboardSwipeOverlay(
     val dragSpace = LocalKeyDragSpace.current
     var dragArea by remember { mutableStateOf(Rect.Zero) }
     val input = LocalKeyboardInputPreferences.current
-    val glide = input.t9GlideActive
+    // XH9 的滑行解码还没按它的数字编码算，先关滑行，免得滑出的数字串是全拼的。
+    val glide = input.t9GlideActive &&
+        !com.kingzcheung.xime.settings.Xh9Scheme.isXh9(uiState.currentSchemaId)
     val glideKeys = remember(glide, controller, uiState.inputProfile) { if (glide) mutableMapOf<Char, Rect>() else null }
     val trail = remember(glideKeys, controller) { GlideTrail() }
     // 九键也按键的实际位置交邻键表（12-14：所有布局纠错都按实际距离）。只在九键拼音、「九键打字时纠错」开着时交，
@@ -279,7 +281,10 @@ private fun T9KeyboardSwipeOverlay(
     // 双拼键位提示：和字母键盘同一开关。以前只在 KeyboardLayout 注入，九键双拼开了开关也不显示韵母；
     // 九键键面是 ABC 这样的字母组，KeyButton 的 forKey 会把组内每个字母的声母/韵母接起来写。
     // 九键没有分号键，微软等 ing 在分号上的方案把分号并到 L 键（5 键）打，提示同步并到 L。
-    val dpKeyHints = if (!uiState.isAsciiMode && input.doublePinyinKeyHints && glideDoublePinyin != null)
+    val xh9 = com.kingzcheung.xime.settings.Xh9Scheme.isXh9(uiState.currentSchemaId)
+    val dpKeyHints = if (!uiState.isAsciiMode && input.doublePinyinKeyHints && xh9)
+        remember(uiState.currentSchemaId) { xh9KeyHints() }
+    else if (!uiState.isAsciiMode && input.doublePinyinKeyHints && glideDoublePinyin != null)
         remember(uiState.currentSchemaId, glideDoublePinyin) {
             doublePinyinKeyHints(glideDoublePinyin, semicolonOnL = true).let { hints ->
                 if (glideDoublePinyin.ownLayout == null) hints else hints.mapValues { it.value.copy(initial = null) }
@@ -764,15 +769,18 @@ private fun T9KeyboardContent(
             Row(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
+                // XH9 的 1 键是编码键（x、r、零声母），不是分词键：键面写 XR，空闲按也不直接上屏 1。
+                val xh9One = com.kingzcheung.xime.settings.Xh9Scheme.isXh9(uiState.currentSchemaId)
                 NineKeyButton(
                     swipes = swipesFor("1"),
 
-                    digit = "1", letters = "分词", flickDigitLongPress = true, isTypingKey = true,
+                    digit = "1", letters = if (xh9One) "XR" else "分词", flickDigitLongPress = true, isTypingKey = true,
                     ctrlShortcutLetter = com.kingzcheung.xime.keyboard.CtrlShortcuts.t9Letter('1'),
                     onSwipeStateChange = onSwipeStateChange,
                     onClick = {
                         if (callbacks.onPreeditKeyInput?.invoke("1") != true)
-                            controller.onDigitPressed("1", callbacks.onT9CommitIdleOne)
+                            if (xh9One) controller.onDigitPressed("1")
+                            else controller.onDigitPressed("1", callbacks.onT9CommitIdleOne)
                     },
                     backgroundColor = keyBackgroundColor, textColor = keyTextColor,
                     modifier = Modifier.weight(1f),

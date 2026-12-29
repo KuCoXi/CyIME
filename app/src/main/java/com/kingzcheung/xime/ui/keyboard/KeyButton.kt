@@ -835,7 +835,9 @@ fun SwipeableKeyButton(
     // 双拼键位提示：这个键代表的翘舌声母和韵母（只在开着开关的双拼 26 键有）。开着时所有字母键都不画上下角标
     // （没有提示的 a、e 也一样），滑动照常。
     val doublePinyinHints = LocalDoublePinyinKeyHints.current
-    val doublePinyinHint = doublePinyinHints?.forKey(letterGroup ?: text)
+    // XH9 的提示按数字键给（角标就是数字）；普通双拼提示表里没有数字键，落回字母组聚合。
+    val doublePinyinHint = badgeText?.singleOrNull()?.takeIf { it in '1'..'9' }
+        ?.let { doublePinyinHints?.get(it) } ?: doublePinyinHints?.forKey(letterGroup ?: text)
     val dpHidesCorners = doublePinyinHints?.hidesCornerLabels(letterGroup ?: text) == true
     // 开着上方或下方角标提示时，角标不藏，和键位提示分层排开，由 DoublePinyinCornerFace 一起画（用户 11-01 去掉了
     // 「和角标一起显示」开关；以前打开过它的照旧分层）。紧凑键面不支持，照旧藏角标。
