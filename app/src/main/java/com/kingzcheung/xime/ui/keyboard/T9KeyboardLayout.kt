@@ -276,6 +276,15 @@ private fun T9KeyboardSwipeOverlay(
         com.kingzcheung.xime.settings.DoublePinyinSchemes.find(uiState.currentSchemaId) else null
     val glideDictionary = glideProfile.language == com.kingzcheung.xime.settings.InputLanguage.CHINESE &&
         (glideProfile.scheme == com.kingzcheung.xime.settings.InputScheme.PINYIN || glideDoublePinyin != null)
+    // 双拼键位提示：和字母键盘同一开关。以前只在 KeyboardLayout 注入，九键双拼开了开关也不显示韵母；
+    // 九键键面是 ABC 这样的字母组，KeyButton 的 forKey 会把组内每个字母的声母/韵母接起来写。
+    // 九键没有分号键，微软等 ing 在分号上的方案把分号并到 L 键（5 键）打，提示同步并到 L。
+    val dpKeyHints = if (!uiState.isAsciiMode && input.doublePinyinKeyHints && glideDoublePinyin != null)
+        remember(uiState.currentSchemaId, glideDoublePinyin) {
+            doublePinyinKeyHints(glideDoublePinyin, semicolonOnL = true).let { hints ->
+                if (glideDoublePinyin.ownLayout == null) hints else hints.mapValues { it.value.copy(initial = null) }
+            }
+        } else null
     // 提前读入词表，第一次滑行少等一点。
     androidx.compose.runtime.LaunchedEffect(glide, glideDictionary) {
         if (glide && glideDictionary) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -358,6 +367,7 @@ private fun T9KeyboardSwipeOverlay(
         ?.resolveCornerRadius(keyCornerRadius, LocalKeyboardKeyVisualMetrics.current.capShortEdge)
         ?: com.kingzcheung.xime.ui.theme.KeyShapes.current.radius(keyCornerRadius)
     CompositionLocalProvider(LocalKeyCornerRadius provides resolvedCornerRadius, LocalLongPressMenuKeyboard provides longPressMenuKeyboard,
+        LocalDoublePinyinKeyHints provides dpKeyHints,
         LocalT9GlideKeys provides glideKeys,
         LocalT9KeyNeighbors provides t9KeyNeighbors,
         LocalKeyGapLight provides gapLight) {

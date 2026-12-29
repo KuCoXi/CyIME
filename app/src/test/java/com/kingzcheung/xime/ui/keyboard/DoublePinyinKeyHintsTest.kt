@@ -194,4 +194,16 @@ class DoublePinyinKeyHintsTest {
         assertNull(merged[';'])
         assertEquals(listOf("ai", "ing"), merged['l']?.finals)
     }
+
+    /** 九键双拼：键面是 ABC/PQRS 这样的字母组，提示把组内每个字母的韵母接起来；微软双拼 ing 并到 5 键（JKL）。 */
+    @Test fun nineKeyLetterGroupsAggregateFinals() {
+        val flypy = doublePinyinKeyHints(DoublePinyinScheme.FLYPY, semicolonOnL = true)
+        for (group in listOf("ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ")) {
+            val hint = flypy.forKey(group)
+            assertNotNull("$group 没有韵母提示", hint)
+            assertTrue("$group 韵母为空", hint!!.finals.isNotEmpty())
+        }
+        val ms = doublePinyinKeyHints(DoublePinyinScheme.MICROSOFT, semicolonOnL = true)
+        assertTrue("JKL 应含 ing", "ing" in ms.forKey("JKL")!!.finals)
+    }
 }

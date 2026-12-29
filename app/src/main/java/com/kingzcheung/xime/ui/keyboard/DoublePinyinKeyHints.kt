@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.kingzcheung.xime.settings.DoublePinyinScheme
 
 /**
- * 双拼键位提示（设置 › 双拼方案，默认关）：双拼 26 键、14 键和自建合并键布局的每个字母键上写出这个键代表的翘舌声母和韵母，
+ * 双拼键位提示（设置 › 双拼方案，默认关）：双拼 26 键、14 键、九键和自建合并键布局的每个字母键上写出这个键代表的翘舌声母和韵母，
  * 内容与双拼方案页的键位图（DoublePinyinKeyMap）同源，都来自 [DoublePinyinScheme.keyLabels]。
  * 开着时所有字母键都不画上下角标（没有提示的 a、e 键和 Z X C V 的撤销、剪切、复制、粘贴也一样，见 [hidesCornerLabels]），
  * 滑动输入符号、ZXCV 快捷操作照常。打开「和角标一起显示」时角标不藏，和提示分层排开，见 [fitDoublePinyinWithCorners]。
@@ -36,7 +36,7 @@ internal data class DoublePinyinKeyHint(
     val finals: List<String>,
 )
 
-/** 当前键盘的双拼键位提示（字母小写 → 提示）；只在开着开关的双拼字母键盘（26 键、14 键、合并键）提供，其余键盘为 null。 */
+/** 当前键盘的双拼键位提示（字母小写 → 提示）；只在开着开关的双拼键盘（26 键、14 键、九键、合并键）提供，其余键盘为 null。 */
 internal val LocalDoublePinyinKeyHints = staticCompositionLocalOf<Map<Char, DoublePinyinKeyHint>?> { null }
 
 /** 韵母按键上的写法：v 写作 ü（lü、lüe），与常见双拼键位图、双拼方案页一致。 */
