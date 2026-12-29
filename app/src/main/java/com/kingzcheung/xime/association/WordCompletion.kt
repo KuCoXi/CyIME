@@ -238,9 +238,13 @@ internal object WordCompletion {
             runCatching { context.assets.open(asset).close() }.isSuccess
         } ?: false
 
-    /** 只认下载的外部词表：内置词表只是兜底，这样商店/自动下载才会去拿可单独更新的新词库。 */
+    /**
+     * 下载的外部词表或 APK 内置词表（assets/words/，目前只有匈牙利语）任一存在就算已装：
+     * 内置词表能直接补全，界面不能再报「还没下载、没有补全」并引导去下载。
+     * 外部词表仍可经商店单独下载更新，下载后优先于内置。
+     */
     fun isInstalled(context: Context, language: LetterLanguage): Boolean =
-        file(context, language)?.let { it.isFile && it.length() > 0 } ?: true
+        (file(context, language)?.let { it.isFile && it.length() > 0 } ?: true) || hasBundled(context, language)
 
     /** 在后台下载词表；已在下载或已装好时什么都不做。 */
     fun download(context: Context, language: LetterLanguage) {

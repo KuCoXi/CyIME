@@ -242,12 +242,13 @@ object BuiltinModelCatalog {
             versions = listOf(ModelVersion(version = "v1", size = "0.20 MB",
                 files = listOf(ModelFile("cyime-words-ms-v1.txt", RELEASE + "cyime-words-ms-v1.txt", "df3794541aa76d58bdd9bf5cd3e1534b355c6c9eb091bb63879ceb09ed510e64", 199430L,
                     mirrors = listOf(DownloadMirrors.CYIME_MODELSCOPE + "models/words/cyime-words-ms-v1.txt")))))),
-        // Fork 自维护：词表放 fork 的 Release，sha/大小留空不校验，词库可单独更新不用重编 APK；
-        // APK 内置一份同名词表兜底，下载的外部词表优先。
+        // Fork 自维护：APK 内置一份同名词表直接补全（免下载）；商店下载走 fork 仓库 raw 文件
+        // 单独更新词库（原 Release models 附件从未上传、URL 404），sha/大小留空不校验，
+        // 下载的外部词表优先于内置。
         ModelInfo("words-hu", "匈牙利语补全词表", "匈牙利语键盘的单词补全，约 12 万个常用词形。不打重音也能补全：koszonom → köszönöm、ido → idő。词库可单独下载更新。", ModelCategory.LANGUAGE,
             versions = listOf(ModelVersion(version = "v2", size = "1.22 MB",
                 files = listOf(ModelFile("cyime-words-hu-v1.txt",
-                    "https://github.com/KuCoXi/CyIME/releases/download/models/cyime-words-hu-v1.txt", "", 0L))))),
+                    "https://raw.githubusercontent.com/KuCoXi/CyIME/dev-hungarian/app/src/main/assets/words/cyime-words-hu-v1.txt", "", 0L))))),
         // 日语转换引擎：tools/azookey/build-android.sh 编译的 libCyAzooKey.so（和 tasks-japanese.gradle.kts 登记的哈希相同），
         // 每个 ABI 一个 tar.bz2。Swift 不支持 32 位 x86，那里没有这一项（日语照旧只显示罗马字）。
         // 日语翻译器（jni/cyime_azookey）先找安装包里的，再找这里下载的 files/models/japanese-engine。
